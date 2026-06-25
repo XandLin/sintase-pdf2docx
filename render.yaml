@@ -1,0 +1,9 @@
+# Blueprint do Render para subir o servico PDF->Word (pdf2docx) com 1 clique.
+services:
+  - type: web
+    name: sintase-pdf2docx
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
