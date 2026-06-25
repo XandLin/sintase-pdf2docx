@@ -11,7 +11,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
 
-ENV PORT=3000
 EXPOSE 3000
-# timeout alto: PDFs grandes podem demorar; 2 workers para conexoes simultaneas.
-CMD ["sh", "-c", "gunicorn -b 0.0.0.0:${PORT:-3000} -t 300 -w 2 app:app"]
+# 1 worker (free tier tem ~512MB; pdf2docx/OpenCV e pesado) + reciclagem de
+# processo a cada N requisicoes para liberar memoria. Timeout alto p/ PDFs grandes.
+CMD ["sh", "-c", "gunicorn -b 0.0.0.0:${PORT:-3000} -t 300 -w 1 --max-requests 20 --max-requests-jitter 5 app:app"]

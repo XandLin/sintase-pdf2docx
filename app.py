@@ -8,7 +8,6 @@ import os
 import tempfile
 
 from flask import Flask, request, send_file, jsonify
-from pdf2docx import Converter
 
 app = Flask(__name__)
 
@@ -26,6 +25,10 @@ def pdf2docx():
         f = next(iter(request.files.values()))
     if f is None:
         return jsonify(error="nenhum arquivo PDF enviado"), 400
+
+    # Import preguicoso: carrega o engine (PyMuPDF/OpenCV) so na hora de converter,
+    # para o /health e o startup ficarem leves (free tier tem pouca memoria).
+    from pdf2docx import Converter
 
     with tempfile.TemporaryDirectory() as d:
         pdf_path = os.path.join(d, "in.pdf")
